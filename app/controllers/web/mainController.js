@@ -42,7 +42,7 @@ const mainController = {
         quoteCount: (characterList || []).reduce((sum, character) => sum + character.count, 0),
         characters: (characterList || []).filter((character) => character.indexable),
         page: {
-          title: 'Répliques cultes de Kaamelott : sons, citations et jeux',
+          title: 'Répliques de Kaamelott : extraits audio, citations et jeux',
           canonical: `${siteUrl}/`,
         },
       });
