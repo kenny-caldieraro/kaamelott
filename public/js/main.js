@@ -2,24 +2,18 @@ const API_URL = '/api/v1/';
 
 const app = {
   audio: new Audio(),
-  currentItem: null,
+  // Bouton dont le son est en cours
+  source: null,
+  bar: null,
 
   init() {
-    // Le script est aussi chargé sur la page d'erreur, qui n'a pas ces éléments
-    if (!document.getElementById('player')) return;
-
-    app.quote = document.getElementById('quote');
-    app.player = document.getElementById('player');
-    app.playerToggle = document.getElementById('playerToggle');
-    app.playerProgress = document.getElementById('playerProgress');
-    app.soundTitle = document.getElementById('soundTitle');
-    app.downloadSound = document.getElementById('downloadSound');
-
     app.audio.preload = 'none';
-    app.bindQuote();
-    app.bindPlayer();
-    app.bindLibrary();
-    app.bindApiConsole();
+    app.bindSounds();
+    app.bindShare();
+    app.bindMenu();
+    if (document.getElementById('table')) app.bindTable();
+    if (document.getElementById('soundGrid')) app.bindLibrary();
+    if (document.getElementById('consoleOutput')) app.bindApiConsole();
   },
 
   async fetchJSON(endpoint) {
@@ -42,121 +36,182 @@ const app = {
     app.toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2200);
   },
 
-  /* ---------- Citations ---------- */
+  normalize: (text) => text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim(),
 
-  bindQuote() {
-    const button = document.getElementById('getQuote');
-    button.addEventListener('click', async () => {
-      button.disabled = true;
-      app.quote.classList.add('is-loading');
-      try {
-        const data = await app.fetchJSON(`${API_URL}quote/random`);
-        app.renderQuote(data);
-      } catch (error) {
-        app.toast('Impossible de récupérer une citation');
-      } finally {
-        button.disabled = false;
-        app.quote.classList.remove('is-loading');
-      }
-    });
-
-    document.getElementById('copyQuote').addEventListener('click', async () => {
-      const text = app.quote.querySelector('.quote-text').textContent.trim();
-      const author = app.quote.querySelector('.quote-character').textContent.trim();
-      try {
-        await navigator.clipboard.writeText(`${text} — ${author}`);
-        app.toast('Citation copiée !');
-      } catch (error) {
-        app.toast('Copie impossible');
-      }
+  // Les liens vers une section de la page en cours ne rechargent rien : on ferme le menu
+  bindMenu() {
+    const menu = document.getElementById('menu');
+    menu.addEventListener('click', (event) => {
+      if (event.target.closest('a') && menu.matches(':popover-open')) menu.hidePopover();
     });
   },
 
-  renderQuote(data) {
-    const clean = (value) => (value || '').trim();
-    app.quote.querySelector('.quote-text').textContent = `« ${clean(data.content)} »`;
-    const character = app.quote.querySelector('.quote-character');
-    character.textContent = '';
-    if (clean(data.characts)) {
-      const link = document.createElement('a');
-      link.href = `/personnages/${app.slugify(data.characts)}`;
-      link.textContent = clean(data.characts);
-      character.append(link);
+  /* ---------- Partage ---------- */
+
+  async copy(text, message) {
+    try {
+      await navigator.clipboard.writeText(text);
+      app.toast(message);
+    } catch (error) {
+      app.toast('Copie impossible');
     }
-    app.quote.querySelector('.quote-details').textContent = [data.actor, data.season, data.episode]
-      .map(clean)
-      .filter(Boolean)
-      .join(' · ');
   },
 
-  slugify(text) {
-    return text
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '');
+  bindShare() {
+    document.addEventListener('click', async (event) => {
+      const copy = event.target.closest('[data-copy]');
+      if (copy) {
+        app.copy(copy.dataset.copy.trim(), 'Texte copié !');
+        return;
+      }
+      const link = event.target.closest('a[data-share]');
+      // Ctrl/Cmd + clic : on laisse le lien s'ouvrir normalement
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      // Le menu de partage du système sur mobile, la copie du lien ailleurs
+      if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+        try {
+          await navigator.share({ text: link.dataset.share, url: link.href });
+          return;
+        } catch (error) {
+          if (error.name === 'AbortError') return;
+        }
+      }
+      app.copy(link.href, 'Lien copié !');
+    });
+  },
+
+  /* ---------- Table ronde ---------- */
+
+  bindTable() {
+    const table = document.getElementById('table');
+    const quote = document.getElementById('tableQuote');
+    const name = document.getElementById('tableName');
+    const share = document.getElementById('tableShare');
+    const blazon = document.getElementById('tableBlazon');
+    let request = 0;
+
+    const resize = () => {
+      const { length } = quote.textContent;
+      quote.classList.toggle('is-short', length < 32);
+      quote.classList.toggle('is-long', length > 85);
+    };
+    resize();
+
+    const speak = async (slug) => {
+      request += 1;
+      const current = request;
+      try {
+        const data = await app.fetchJSON(`/table/${slug}?sauf=${table.dataset.quote}`);
+        // Un autre blason a été touché entre-temps
+        if (current !== request) return;
+        table.dataset.quote = data.id;
+        quote.textContent = data.text;
+        name.textContent = data.name;
+        blazon.textContent = `${data.name} porte ${data.blazon}.`;
+        share.href = `/citation/${data.id}`;
+        share.dataset.share = `« ${data.text} »`;
+        table.querySelectorAll('.seat').forEach((seat) => {
+          seat.classList.toggle('is-active', seat.dataset.seat === data.slug);
+        });
+        resize();
+      } catch (error) {
+        if (current === request) app.toast('Impossible de récupérer une réplique');
+      }
+    };
+
+    table.addEventListener('click', (event) => {
+      const seat = event.target.closest('.seat');
+      if (!seat || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      speak(seat.dataset.seat);
+    });
+    document.getElementById('tableRandom').addEventListener('click', () => speak('hasard'));
   },
 
   /* ---------- Lecteur ---------- */
 
-  bindPlayer() {
-    const button = document.getElementById('getSound');
-    button.addEventListener('click', async () => {
-      button.disabled = true;
-      try {
-        const data = await app.fetchJSON(`${API_URL}sound/random`);
-        app.play(data.path, app.prettify(data.name));
-      } catch (error) {
-        app.toast('Impossible de récupérer un son');
-      } finally {
-        button.disabled = false;
-      }
-    });
+  createBar() {
+    const bar = document.createElement('div');
+    bar.className = 'player-bar';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Lecteur');
+    bar.innerHTML = `
+      <div class="player-progress" aria-hidden="true"><span></span></div>
+      <div class="player-inner container">
+        <button class="player-toggle" type="button"><span class="sound-icon" aria-hidden="true"></span></button>
+        <p class="player-title" aria-live="polite"></p>
+        <a class="player-download" download>Télécharger</a>
+        <a class="player-share">Partager</a>
+      </div>`;
+    document.body.append(bar);
 
-    app.playerToggle.addEventListener('click', () => {
-      if (app.audio.paused) app.audio.play();
-      else app.audio.pause();
-    });
-
-    app.audio.addEventListener('play', () => app.setPlaying(true));
-    app.audio.addEventListener('pause', () => app.setPlaying(false));
-    app.audio.addEventListener('ended', () => {
-      app.setPlaying(false);
-      app.playerProgress.style.width = '0';
-    });
+    const progress = bar.querySelector('.player-progress span');
+    bar.querySelector('.player-toggle').addEventListener('click', () => app.toggle());
     app.audio.addEventListener('timeupdate', () => {
       const { currentTime, duration } = app.audio;
-      if (duration) app.playerProgress.style.width = `${(currentTime / duration) * 100}%`;
+      if (duration) progress.style.width = `${(currentTime / duration) * 100}%`;
+    });
+    app.audio.addEventListener('ended', () => { progress.style.width = '0'; });
+    app.audio.addEventListener('play', () => app.setPlaying(true));
+    app.audio.addEventListener('pause', () => app.setPlaying(false));
+    app.audio.addEventListener('ended', () => app.setPlaying(false));
+    app.bar = bar;
+  },
+
+  toggle() {
+    if (app.audio.paused) app.start();
+    else app.audio.pause();
+  },
+
+  start() {
+    app.audio.play().catch((error) => {
+      // AbortError : un autre son a pris la place, rien d'anormal
+      if (error.name !== 'AbortError') app.toast('Lecture impossible');
     });
   },
 
-  prettify(fileName) {
-    const label = fileName
-      .replace(/\.mp3$/i, '')
-      .replace(/[_-]+/g, ' ')
-      .replace(/\s*\d+$/, '')
-      .trim();
-    return label.charAt(0).toUpperCase() + label.slice(1);
-  },
-
-  play(src, title, item = null) {
+  play({ src, title, slug }, source = null) {
+    if (!app.bar) app.createBar();
+    app.setPlaying(false);
+    app.source = source;
     app.audio.src = src;
-    app.audio.play().catch(() => app.toast('Lecture impossible'));
+    app.start();
 
-    app.soundTitle.textContent = title;
-    app.playerToggle.disabled = false;
-    app.downloadSound.href = src;
-    app.downloadSound.classList.remove('is-hidden');
-
-    if (app.currentItem) app.currentItem.classList.remove('is-playing');
-    app.currentItem = item;
+    app.bar.querySelector('.player-title').textContent = title;
+    app.bar.querySelector('.player-download').href = src;
+    const share = app.bar.querySelector('.player-share');
+    share.href = `/son/${slug}`;
+    share.dataset.share = title;
   },
 
   setPlaying(isPlaying) {
-    app.player.classList.toggle('is-playing', isPlaying);
-    app.playerToggle.setAttribute('aria-label', isPlaying ? 'Mettre en pause' : 'Lire la réplique');
-    if (app.currentItem) app.currentItem.classList.toggle('is-playing', isPlaying);
+    if (app.bar) {
+      app.bar.classList.toggle('is-playing', isPlaying);
+      app.bar.querySelector('.player-toggle')
+        .setAttribute('aria-label', isPlaying ? 'Mettre en pause' : 'Lire la réplique');
+    }
+    if (app.source) {
+      app.source.classList.toggle('is-playing', isPlaying);
+      const item = app.source.closest('#soundGrid li');
+      if (item) item.classList.toggle('is-playing', isPlaying);
+    }
+  },
+
+  bindSounds() {
+    document.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-src]');
+      // Le buzzer en cours de réglage intercepte le clic
+      if (!button || event.defaultPrevented) return;
+      const isPad = button.classList.contains('pad');
+      if (button === app.source && !isPad) app.toggle();
+      else app.play(button.dataset, button);
+    });
   },
 
   /* ---------- Sonothèque ---------- */
@@ -168,6 +223,22 @@ const app = {
     const empty = document.getElementById('soundEmpty');
     const items = [...grid.children];
     const more = document.getElementById('soundMore');
+    const random = document.getElementById('getSound');
+
+    random.addEventListener('click', async () => {
+      random.disabled = true;
+      try {
+        const data = await app.fetchJSON(`${API_URL}sound/random`);
+        const file = data.path.split('/').pop();
+        const button = [...grid.querySelectorAll('.sound-item')]
+          .find((item) => item.dataset.src.split('/').pop() === file);
+        app.play(button.dataset, button);
+      } catch (error) {
+        app.toast('Impossible de récupérer un son');
+      } finally {
+        random.disabled = false;
+      }
+    });
 
     if (more) {
       more.addEventListener('click', () => {
@@ -176,27 +247,8 @@ const app = {
       });
     }
 
-    grid.addEventListener('click', (event) => {
-      const button = event.target.closest('.sound-item');
-      if (!button) return;
-      const item = button.parentElement;
-      if (item === app.currentItem) {
-        if (app.audio.paused) app.audio.play();
-        else app.audio.pause();
-        return;
-      }
-      app.play(button.dataset.src, button.dataset.title, item);
-    });
-
-    const normalize = (text) => text
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .replace(/[^a-z0-9]+/g, ' ')
-      .trim();
-
     search.addEventListener('input', () => {
-      const words = normalize(search.value).split(' ').filter(Boolean);
+      const words = app.normalize(search.value).split(' ').filter(Boolean);
       let visible = 0;
       items.forEach((item) => {
         const match = words.every((word) => item.dataset.keywords.includes(word));
@@ -233,4 +285,5 @@ const app = {
   },
 };
 
-document.addEventListener('DOMContentLoaded', app.init);
+window.kaamelott = app;
+app.init();

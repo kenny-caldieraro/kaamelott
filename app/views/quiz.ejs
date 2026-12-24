@@ -1,0 +1,29 @@
+<%- include('./partials/header') %>
+<%- blasonSprite() %>
+<main id="main" class="game-page theme-blue">
+  <div class="container" id="quiz">
+    <div class="quiz-head">
+      <h1>Qui a dit ça&nbsp;?</h1>
+      <p id="quizProgress" aria-live="polite">On mélange les blasons…</p>
+    </div>
+    <noscript>Il faut activer JavaScript pour jouer.</noscript>
+    <div id="quizPlay" hidden>
+      <blockquote class="quiz-quote" id="quizQuote" tabindex="-1"></blockquote>
+      <div class="quiz-choices" id="quizChoices"></div>
+      <div class="quiz-next"><button class="btn btn-primary" type="button" id="quizNext" hidden>Réplique suivante</button></div>
+    </div>
+    <div class="quiz-end" id="quizEnd" hidden>
+      <p class="quiz-score" id="quizScore"></p>
+      <p class="quiz-verdict" id="quizVerdict"></p>
+      <button class="btn btn-primary" type="button" id="quizReplay">Repasser l'épreuve</button>
+    </div>
+  </div>
+  <div class="container">
+    <section class="rules game-about" aria-labelledby="about-title">
+      <h2 id="about-title">Comment marche ce quiz Kaamelott</h2>
+      <p>Huit répliques de la série, quatre personnages proposés à chaque fois, un seul l'a dite. Les questions sont tirées au hasard, donc deux parties ne se ressemblent pas. Arthur, Perceval, Karadoc, Léodagan, Loth, Bohort, Merlin, Séli et Kadoc reviennent aussi souvent les uns que les autres.</p>
+      <p>Besoin de réviser&nbsp;? Relisez les <a href="/personnages">citations par personnage</a> ou les <a href="/citations-courtes">répliques les plus courtes</a>.</p>
+    </section>
+  </div>
+</main>
+<%- include('./partials/footer') %>

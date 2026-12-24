@@ -1,4 +1,5 @@
 const characters = require('../../services/characters');
+const seo = require('../../services/seo');
 const { siteUrl } = require('../../config');
 
 const characterController = {
@@ -8,8 +9,8 @@ const characterController = {
       res.render('characters', {
         characters: list,
         page: {
-          title: 'Les personnages de Kaamelott et leurs citations cultes',
-          description: `Retrouvez les citations cultes des ${list.length} personnages de Kaamelott : Arthur, Perceval, Léodagan, Karadoc, Kadoc, Merlin et toute la Table ronde.`,
+          title: 'Personnages de Kaamelott : la liste et leurs citations',
+          description: `Retrouvez ${list.length} personnages de Kaamelott, leur interprète et leurs citations cultes : Arthur, Perceval, Léodagan, Karadoc, Loth, Guenièvre ou Merlin.`,
           canonical: `${siteUrl}/personnages`,
         },
       });
@@ -25,15 +26,14 @@ const characterController = {
 
       const [quotes, list] = await Promise.all([characters.quotesOf(character), characters.list()]);
       const others = list.filter((other) => other.slug !== character.slug && other.indexable).slice(0, 12);
-      const plural = quotes.length > 1 ? 's' : '';
 
       return res.render('character', {
         character,
         quotes,
         others,
+        ofName: seo.of(character.name),
         page: {
-          title: `Citations de ${character.name} – Kaamelott`,
-          description: `${quotes.length} citation${plural} culte${plural} de ${character.name}${character.actor ? ` (${character.actor})` : ''} dans Kaamelott, classées par livre et par épisode. « ${quotes[0].content.slice(0, 90)}${quotes[0].content.length > 90 ? '…' : ''} »`,
+          ...seo.character(character, quotes),
           canonical: `${siteUrl}/personnages/${character.slug}`,
           noindex: !character.indexable,
         },

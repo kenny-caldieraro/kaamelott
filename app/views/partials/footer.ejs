@@ -1,4 +1,13 @@
   <footer class="site-footer">
+    <nav class="container footer-links" aria-label="Pied de page">
+      <a href="/personnages">Citations par personnage</a>
+      <a href="/citations-courtes">Citations courtes</a>
+      <a href="/citations-latines">Citations latines</a>
+      <a href="/#sonotheque">Sons MP3</a>
+      <a href="/cul-de-chouette">Cul de chouette</a>
+      <a href="/qui-a-dit-ca">Quiz</a>
+      <a href="/buzzer">Buzzer</a>
+    </nav>
     <div class="container footer-inner">
       <p>
         Fait avec passion par <a href="https://github.com/kenny-caldieraro" target="_blank" rel="noopener">Kenny Caldieraro</a> · Web Playground
@@ -9,6 +18,9 @@
     </div>
   </footer>
   <script src="/js/main.js?v=<%= assetVersion %>" defer></script>
+  <% ((typeof page !== 'undefined' && page.scripts) || []).forEach((script) => { %>
+  <script src="/js/<%= script %>.js?v=<%= assetVersion %>" defer></script>
+  <% }) %>
 </body>
 
 </html>

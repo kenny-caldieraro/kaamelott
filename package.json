@@ -1,7 +1,7 @@
 {
   "name": "kaamelott",
-  "version": "2.1.0",
-  "description": "API et sonothèque Kaamelott : citations et répliques audio cultes (Node.js, Express, EJS)",
+  "version": "3.0.0",
+  "description": "Kaamelott : Table ronde, jeux, sonothèque et API de citations (Node.js, Express, EJS)",
   "main": "app.js",
   "scripts": {
     "dev": "node --watch app.js",
@@ -11,6 +11,7 @@
   "author": "kenny caldieraro || webplayground",
   "license": "ISC",
   "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "compression": "^1.8.2",
     "cors": "^2.8.6",
     "dotenv": "^18.0.3",

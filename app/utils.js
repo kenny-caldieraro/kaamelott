@@ -8,4 +8,9 @@ const slugify = (text) => stripAccents(String(text))
 
 const clean = (value) => (value || '').trim();
 
-module.exports = { stripAccents, slugify, clean };
+// Espaces insécables : un « ? » ou un guillemet ne se retrouve jamais seul à la ligne
+const typo = (text) => text.replace(/ +([?!:;»])/g, '\u00a0$1').replace(/« +/g, '«\u00a0');
+
+module.exports = {
+  stripAccents, slugify, clean, typo,
+};

@@ -1,0 +1,44 @@
+<%- include('./partials/header') %>
+<main id="main" class="page">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+      <a href="/">Accueil</a><span aria-hidden="true">/</span><span aria-current="page">Citations latines</span>
+    </nav>
+
+    <header class="page-head character-head">
+      <%- blason('loth', 'Loth') %>
+      <div>
+        <h1>Les citations latines de Kaamelott</h1>
+        <p class="section-lead">Les citations latines de Kaamelott sortent presque toutes de la bouche du <a href="/personnages/loth">roi Loth</a>, joué par François Rollin. Ne cherchez pas la traduction&nbsp;: ce sont des mots latins mis bout à bout, et il l'avoue lui-même. Voici les <%= items.length %> formules du recueil, avec leur épisode et le mot à mot.</p>
+      </div>
+    </header>
+
+    <ol class="quote-list">
+      <% items.forEach(({ phrase, words, quote }) => { %>
+      <li>
+        <article class="quote-item">
+          <h2 class="latin-phrase" lang="la"><%= phrase %></h2>
+          <p><strong>Mot à mot&nbsp;:</strong> <%= typo(words) %></p>
+          <blockquote>
+            <p class="quote-full">«&nbsp;<%= typo(quote.text) %>&nbsp;»</p>
+          </blockquote>
+          <footer>
+            <span><%= [quote.json.characts, quote.json.season, quote.json.episode].filter(Boolean).join(', ') %></span>
+            <a href="/citation/<%= quote.json.id %>" data-share="«&nbsp;<%= phrase %>&nbsp;»">Partager</a>
+          </footer>
+        </article>
+      </li>
+      <% }) %>
+    </ol>
+
+    <section class="related" aria-labelledby="related-title">
+      <h2 id="related-title">Et en français</h2>
+      <ul class="chips">
+        <li><a class="chip" href="/personnages/loth"><%- blason('loth') %>Toutes les répliques de Loth</a></li>
+        <li><a class="chip" href="/citations-courtes">Les citations courtes</a></li>
+        <li><a class="chip chip-all" href="/personnages">Tous les personnages</a></li>
+      </ul>
+    </section>
+  </div>
+</main>
+<%- include('./partials/footer') %>

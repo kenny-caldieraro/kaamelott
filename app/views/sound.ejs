@@ -1,0 +1,17 @@
+<%- include('./partials/header') %>
+<main id="main" class="share-page theme-red">
+  <div class="container share-inner">
+    <button class="big-play" type="button" data-src="<%= sound.path %>" data-title="<%= sound.title %>" data-slug="<%= sound.slug %>" aria-label="Écouter « <%= sound.title %> »">
+      <span class="sound-icon" aria-hidden="true"></span>
+    </button>
+    <div class="share-body">
+      <h1 class="share-quote<% if (sound.title.length > 80) { %> is-long<% } %>"><%= sound.title %></h1>
+      <div class="actions">
+        <a class="btn btn-primary" href="/son/<%= sound.slug %>" data-share="<%= sound.title %>">Partager</a>
+        <a class="btn btn-ghost" href="<%= sound.path %>" download>Télécharger le MP3</a>
+        <a class="btn btn-ghost" href="/#sonotheque">Tous les sons</a>
+      </div>
+    </div>
+  </div>
+</main>
+<%- include('./partials/footer') %>
