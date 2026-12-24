@@ -1,0 +1,39 @@
+<%- include('./partials/header') %>
+<main id="main" class="page">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+      <a href="/">Accueil</a><span aria-hidden="true">/</span><span aria-current="page">Citations courtes</span>
+    </nav>
+
+    <header class="page-head">
+      <h1>Les citations courtes de Kaamelott</h1>
+      <p class="section-lead"><%= count %> citations de Kaamelott qui tiennent en une ligne, du «&nbsp;C'est pas faux&nbsp;» de Perceval au «&nbsp;Elle est où la poulette&nbsp;?&nbsp;» de Kadoc. Moins de cinquante caractères chacune&nbsp;: ça passe dans un message, sur une carte ou en réunion.</p>
+    </header>
+
+    <div class="short-groups">
+      <% groups.forEach((group) => { %>
+      <section class="short-group" aria-labelledby="court-<%= group.slug %>">
+        <%- blason(group.slug, group.name) %>
+        <div>
+          <h2 id="court-<%= group.slug %>"><a href="/personnages/<%= group.slug %>"><%= group.name %></a></h2>
+          <ul>
+            <% group.quotes.forEach((quote) => { %>
+            <li><a href="/citation/<%= quote.json.id %>" data-share="«&nbsp;<%= quote.text %>&nbsp;»" title="Partager">«&nbsp;<%= typo(quote.text) %>&nbsp;»</a></li>
+            <% }) %>
+          </ul>
+        </div>
+      </section>
+      <% }) %>
+    </div>
+
+    <section class="related" aria-labelledby="related-title">
+      <h2 id="related-title">Pour aller plus loin</h2>
+      <ul class="chips">
+        <li><a class="chip" href="/citations-latines"><%- blason('loth') %>Les citations latines de Loth</a></li>
+        <li><a class="chip" href="/qui-a-dit-ca">Le quiz des répliques</a></li>
+        <li><a class="chip chip-all" href="/personnages">Tous les personnages</a></li>
+      </ul>
+    </section>
+  </div>
+</main>
+<%- include('./partials/footer') %>

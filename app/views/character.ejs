@@ -5,7 +5,7 @@
     '@graph': [
       {
         '@type': 'CollectionPage',
-        name: 'Citations de ' + character.name,
+        name: 'Citations ' + ofName,
         url,
         inLanguage: 'fr-FR',
         isPartOf: { '@id': siteUrl + '/#website' },
@@ -16,7 +16,7 @@
         },
         hasPart: quotes.slice(0, 50).map((quote) => ({
           '@type': 'Quotation',
-          text: quote.content,
+          text: quote.text,
           spokenByCharacter: { '@type': 'Person', name: character.name },
           creator: { '@type': 'Person', name: 'Alexandre Astier' },
           isPartOf: { '@type': 'TVSeries', name: 'Kaamelott' },
@@ -44,14 +44,23 @@
     </nav>
 
     <header class="page-head character-head">
-      <span class="character-initial is-large" aria-hidden="true"><%= character.name.replace(/^(Le |La |Les |L')/i, '').charAt(0) %></span>
+      <%- blason(character.slug, character.name) %>
       <div>
-        <p class="eyebrow"><%= quotes.length %> citation<%= quotes.length > 1 ? 's' : '' %><% if (character.actor) { %> · Interprété par <%= character.actor %><% } %></p>
-        <h1>Citations de <%= character.name %></h1>
+        <h1>Citations <%= ofName %></h1>
+        <p class="character-count"><%= quotes.length %> citation<%= quotes.length > 1 ? 's' : '' %><% if (character.actor) { %>, rôle tenu par <%= character.actor %><% } %></p>
         <% if (character.description) { %>
         <p class="section-lead"><%= character.description %></p>
         <% } else { %>
-        <p class="section-lead">Toutes les répliques de <%= character.name %> dans la série Kaamelott d'Alexandre Astier, classées par livre et par épisode.</p>
+        <p class="section-lead">Les répliques <%= ofName %> dans la série Kaamelott d'Alexandre Astier, classées par livre et par épisode.</p>
+        <% } %>
+        <% if (character.topBook) { %>
+        <p>Son meilleur cru&nbsp;: le <%= character.topBook.name %>, avec <%= character.topBook.count %> des <%= character.count %> citations du recueil.</p>
+        <% } %>
+        <% if (character.slug === 'loth') { %>
+        <p><a href="/citations-latines">Ses citations latines, avec le mot à mot</a></p>
+        <% } %>
+        <% if (character.slug === 'perceval' || character.slug === 'karadoc') { %>
+        <p><a href="/cul-de-chouette">Jouer au cul de chouette</a></p>
         <% } %>
       </div>
     </header>
@@ -60,10 +69,12 @@
       <% quotes.forEach((quote) => { %>
       <li id="citation-<%= quote.id %>">
         <blockquote class="quote-item">
-          <p>« <%= quote.content %> »</p>
-          <% if (quote.season || quote.episode) { %>
-          <footer><%= [quote.season, quote.episode].filter(Boolean).join(' · ') %></footer>
-          <% } %>
+          <% if (quote.context) { %><p class="quote-context"><%= quote.context %></p><% } %>
+          <p class="quote-line">«&nbsp;<%= quote.text %>&nbsp;»</p>
+          <footer>
+            <span><%= [quote.season, quote.episode].filter(Boolean).join(', ') %></span>
+            <a href="/citation/<%= quote.id %>" data-share="«&nbsp;<%= quote.text %>&nbsp;»">Partager</a>
+          </footer>
         </blockquote>
       </li>
       <% }) %>
@@ -76,7 +87,7 @@
         <% others.forEach((other) => { %>
         <li><a class="chip" href="/personnages/<%= other.slug %>"><%= other.name %> <span><%= other.count %></span></a></li>
         <% }) %>
-        <li><a class="chip chip-all" href="/personnages">Tous les personnages →</a></li>
+        <li><a class="chip chip-all" href="/personnages">Tous les personnages</a></li>
       </ul>
     </section>
     <% } %>

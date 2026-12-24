@@ -1,0 +1,20 @@
+<%- include('./partials/header') %>
+<main id="main" class="share-page">
+  <div class="container share-inner">
+    <%- blason(quote.slug || 'kaamelott', quote.characts || 'Kaamelott') %>
+    <div class="share-body">
+      <% if (quote.context) { %><p class="quote-context"><%= quote.context %></p><% } %>
+      <blockquote class="share-quote<% if (quote.text.length > 160) { %> is-long<% } %>">«&nbsp;<%= quote.text %>&nbsp;»</blockquote>
+      <p class="share-source">
+        <% if (quote.characts) { %><a href="/personnages/<%= quote.slug %>"><%= quote.characts %></a><% } %><% if (quote.actor) { %> (<%= quote.actor %>)<% } %>
+        <span><%= [quote.season, quote.episode].filter(Boolean).join(', ') %></span>
+      </p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/citation/<%= quote.id %>" data-share="«&nbsp;<%= quote.text %>&nbsp;»">Partager</a>
+        <button class="btn btn-ghost" type="button" data-copy="«&nbsp;<%= quote.text %>&nbsp;» <%= quote.characts || '' %>">Copier le texte</button>
+        <a class="btn btn-ghost" href="/">Retour à la table</a>
+      </div>
+    </div>
+  </div>
+</main>
+<%- include('./partials/footer') %>

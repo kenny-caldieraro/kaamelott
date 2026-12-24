@@ -6,9 +6,10 @@
         '@type': 'WebSite',
         '@id': siteUrl + '/#website',
         url: siteUrl + '/',
-        name: 'Kaamelott API',
+        name: 'Kaamelott',
         inLanguage: 'fr-FR',
-        description: 'API gratuite de citations et de répliques audio de la série Kaamelott.',
+        description: 'Répliques cultes, jeux et API gratuite autour de la série Kaamelott.',
+        publisher: { '@id': siteUrl + '/#author' },
       },
       {
         '@type': 'WebAPI',
@@ -19,123 +20,116 @@
         url: siteUrl + '/api/v1/',
         isAccessibleForFree: true,
         inLanguage: 'fr-FR',
-        provider: { '@type': 'Person', name: 'Kenny Caldieraro', url: 'https://github.com/kenny-caldieraro' },
+        provider: { '@id': siteUrl + '/#author' },
+      },
+      {
+        '@id': siteUrl + '/#author',
+        '@type': 'Person', name: 'Kenny Caldieraro',
+        url: 'https://github.com/kenny-caldieraro',
       },
     ],
   };
 %>
 <%- include('./partials/header', { head: include('./partials/jsonld', { data: jsonLd }) }) %>
 
+<%- blasonSprite() %>
 <main id="main">
   <section class="hero" aria-labelledby="hero-title">
-    <picture class="hero-bg">
-      <source type="image/webp" srcset="/images/bg-1024.webp 1024w, /images/bg.webp 1920w" sizes="100vw">
-      <img src="/images/bg.jpg" alt="" width="1920" height="1080" fetchpriority="high" decoding="async">
-    </picture>
-    <div class="container hero-content">
-      <p class="eyebrow">API gratuite · Open source · Sans clé</p>
-      <h1 id="hero-title">Kaamelott<span class="hero-sub">l'API à la volette</span></h1>
-      <p class="lead">
-        Des centaines de citations cultes et <strong><%= sounds.length %> répliques audio</strong>
-        d'Arthur, Perceval, Karadoc et toute la Table ronde, à piocher au hasard ou à intégrer dans vos projets.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#citation">Tirer une citation</a>
-        <a class="btn btn-ghost" href="#api">Documentation de l'API</a>
+    <div class="container hero-inner">
+      <div class="hero-text">
+        <h1 id="hero-title">Les répliques cultes de Kaamelott</h1>
+        <p class="hero-title">Asseyez&#8209;vous, on a commencé sans vous</p>
+        <p class="lead"><%= quoteCount ? quoteCount + ' citations' : 'Des centaines de citations' %> et <%= sounds.length %> sons de la série, à lire, écouter et partager. Touchez un blason, il l'ouvre.</p>
+        <button class="btn btn-primary" type="button" id="tableRandom">Faire parler quelqu'un au hasard</button>
+        <p class="blazon-line" id="tableBlazon"><%= quote.seat.name %> porte <%= quote.seat.blazon %>.</p>
+      </div>
+      <div class="table-wrap">
+        <div class="table" id="table" data-quote="<%= quote.id %>">
+          <div class="table-top"></div>
+          <div class="table-center">
+            <div aria-live="polite">
+              <p class="table-quote" id="tableQuote"><%= quote.text %></p>
+              <p class="table-name" id="tableName"><%= quote.seat.name %></p>
+            </div>
+            <a class="table-share" id="tableShare" href="/citation/<%= quote.id %>" data-share="«&nbsp;<%= quote.text %>&nbsp;»">Partager</a>
+          </div>
+          <% seats.forEach((seat) => { %>
+          <a class="seat<% if (seat.slug === quote.slug) { %> is-active<% } %>" href="/personnages/<%= seat.slug %>" data-seat="<%= seat.slug %>" title="<%= seat.name %>" aria-label="Faire parler <%= seat.name %>"><%- blason(seat.slug) %></a>
+          <% }) %>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="citation" class="section" aria-labelledby="random-title">
+  <section class="games" aria-label="Les jeux">
+    <div class="game game-red">
+      <h2>Le cul de chouette</h2>
+      <p>Trois dés, 343 points à atteindre, et l'obligation de hurler «&nbsp;Grelotte ça&nbsp;picote&nbsp;» avant Karadoc.</p>
+      <a class="btn btn-primary" href="/cul-de-chouette">Jouer contre Karadoc</a>
+    </div>
+    <div class="game game-blue">
+      <h2>Qui a dit ça&nbsp;?</h2>
+      <p>Une réplique, quatre blasons. À la fin, on vous dit franchement ce que vous valez.</p>
+      <a class="btn btn-primary" href="/qui-a-dit-ca">Passer l'épreuve</a>
+    </div>
+  </section>
+
+  <section class="section section-sable" aria-labelledby="buzzer-title">
     <div class="container">
       <header class="section-head">
-        <p class="eyebrow">Au hasard</p>
-        <h2 id="random-title">Une citation, un son, et c'est reparti</h2>
+        <h2 id="buzzer-title">Le buzzer de réunion</h2>
+        <p class="section-lead">Huit répliques à dégainer du pouce. Composez les vôtres parmi les <%= sounds.length %> sons et partagez le lien.</p>
       </header>
-
-      <div class="cards">
-        <article class="card card-quote" aria-live="polite">
-          <h3 class="card-title">Citation</h3>
-          <blockquote class="quote" id="quote">
-            <% if (quote) { %>
-              <p class="quote-text">« <%= quote.content.trim() %> »</p>
-              <footer class="quote-meta">
-                <cite class="quote-character"><% if (quote.characts) { %><a href="/personnages/<%= slugify(quote.characts) %>"><%= quote.characts.trim() %></a><% } %></cite>
-                <span class="quote-details"><%= [quote.actor, quote.season, quote.episode].filter(Boolean).map((s) => s.trim()).join(' · ') %></span>
-              </footer>
-            <% } else { %>
-              <p class="quote-text">« C'est pas faux. »</p>
-              <footer class="quote-meta">
-                <cite class="quote-character"><a href="/personnages/perceval">Perceval</a></cite>
-                <span class="quote-details">Franck Pitiot</span>
-              </footer>
-            <% } %>
-          </blockquote>
-          <div class="card-actions">
-            <button class="btn btn-primary" type="button" id="getQuote">Nouvelle citation</button>
-            <button class="btn btn-ghost" type="button" id="copyQuote">Copier</button>
-          </div>
-        </article>
-
-        <article class="card card-sound">
-          <h3 class="card-title">Réplique audio</h3>
-          <div class="player" id="player">
-            <button class="player-toggle" type="button" id="playerToggle" aria-label="Lire la réplique" disabled>
-              <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-              <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-            </button>
-            <div class="player-body">
-              <p class="player-title" id="soundTitle" aria-live="polite">Cliquez sur « Nouveau son » pour lancer une réplique</p>
-              <div class="player-progress" aria-hidden="true"><span id="playerProgress"></span></div>
-            </div>
-          </div>
-          <div class="card-actions">
-            <button class="btn btn-primary" type="button" id="getSound">Nouveau son</button>
-            <a class="btn btn-ghost is-hidden" id="downloadSound" href="#" download>Télécharger</a>
-          </div>
-        </article>
+      <div class="pads">
+        <% pads.forEach((sound) => { %>
+        <button class="pad" type="button" data-src="<%= sound.path %>" data-title="<%= sound.title %>" data-slug="<%= sound.slug %>"><%= sound.title %></button>
+        <% }) %>
       </div>
+      <a class="btn btn-primary" href="/buzzer">Composer mon buzzer</a>
     </div>
   </section>
 
   <% if (characters.length) { %>
-  <section id="personnages" class="section section-tight" aria-labelledby="characters-title">
+  <section id="personnages" class="section section-green" aria-labelledby="characters-title">
     <div class="container">
       <header class="section-head">
-        <p class="eyebrow">Personnages</p>
         <h2 id="characters-title">Les citations par personnage</h2>
       </header>
       <ul class="chips">
         <% characters.slice(0, 18).forEach((character) => { %>
-        <li><a class="chip" href="/personnages/<%= character.slug %>"><%= character.name %> <span><%= character.count %></span></a></li>
+        <li><a class="chip" href="/personnages/<%= character.slug %>"><%- blason(character.slug, character.name) %><%= character.name %> <span><%= character.count %></span></a></li>
         <% }) %>
-        <li><a class="chip chip-all" href="/personnages">Tous les personnages →</a></li>
+        <li><a class="chip" href="/citations-courtes">Les citations courtes</a></li>
+        <li><a class="chip" href="/citations-latines">Le faux latin de Loth</a></li>
+        <li><a class="chip chip-all" href="/personnages">Tous les personnages</a></li>
       </ul>
     </div>
   </section>
   <% } %>
 
-  <section id="sonotheque" class="section section-alt" aria-labelledby="library-title">
+  <section id="sonotheque" class="section section-red" aria-labelledby="library-title">
     <div class="container">
       <header class="section-head">
-        <p class="eyebrow">Sonothèque</p>
         <h2 id="library-title">Toutes les répliques audio de Kaamelott</h2>
         <p class="section-lead">
           <%= sounds.length %> extraits à écouter directement ou à télécharger en MP3. Tapez un mot pour retrouver la réplique qui vous trotte dans la tête.
         </p>
       </header>
 
+      <div class="search-row">
       <div class="search">
         <label class="visually-hidden" for="soundSearch">Rechercher une réplique</label>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
         <input type="search" id="soundSearch" placeholder="Ex. : cuillère, poulette, faux…" autocomplete="off">
         <span class="search-count" id="soundCount" aria-live="polite"><%= sounds.length %> sons</span>
       </div>
+      <button class="btn btn-ghost" type="button" id="getSound">Un son au hasard</button>
+      </div>
 
       <ul class="sound-grid" id="soundGrid">
         <% sounds.forEach((sound, index) => { %>
-        <li data-keywords="<%= sound.keywords %>"<% if (index >= 24) { %> class="is-collapsed"<% } %>>
-          <button class="sound-item" type="button" data-src="<%= sound.path %>" data-title="<%= sound.title %>">
+        <li data-keywords="<%= sound.searchable %>"<% if (index >= 24) { %> class="is-collapsed"<% } %>>
+          <button class="sound-item" type="button" data-src="<%= sound.path %>" data-title="<%= sound.title %>" data-slug="<%= sound.slug %>">
             <span class="sound-icon" aria-hidden="true"></span>
             <span class="sound-label"><%= sound.title %></span>
           </button>
@@ -154,10 +148,9 @@
     </div>
   </section>
 
-  <section id="api" class="section" aria-labelledby="api-title">
+  <section id="api" class="section section-sable" aria-labelledby="api-title">
     <div class="container">
       <header class="section-head">
-        <p class="eyebrow">Développeurs</p>
         <h2 id="api-title">Documentation de l'API</h2>
         <p class="section-lead">
           Une API REST publique, gratuite et sans clé d'authentification. Toutes les réponses sont au format JSON et le CORS est ouvert : appelez-la depuis n'importe quel site.

@@ -1,5 +1,4 @@
-const { Sequelize } = require('sequelize');
-const Quote = require('../../models/quotes');
+const quotes = require('../../services/quotes');
 
 const handleError = (res, error) => {
   res.status(500).json({ error: error.message });
@@ -8,8 +7,8 @@ const handleError = (res, error) => {
 const quoteController = {
   async getQuotes(_, res) {
     try {
-      const quotes = await Quote.findAll();
-      res.json(quotes);
+      const list = await quotes.list();
+      res.json(list.map((quote) => quote.json));
     } catch (error) {
       handleError(res, error);
     }
@@ -17,11 +16,9 @@ const quoteController = {
 
   async randomQuote(_, res) {
     try {
-      const quote = await Quote.findOne({
-        order: [Sequelize.fn('RAND')],
-      });
+      const quote = await quotes.random();
       res.set('Cache-Control', 'no-store');
-      res.json(quote);
+      res.json(quote ? quote.json : null);
     } catch (error) {
       handleError(res, error);
     }
@@ -33,11 +30,11 @@ const quoteController = {
       if (!Number.isInteger(quoteId)) {
         return next();
       }
-      const quote = await Quote.findByPk(quoteId);
+      const quote = await quotes.find(quoteId);
       if (!quote) {
         return next();
       }
-      return res.json(quote);
+      return res.json(quote.json);
     } catch (error) {
       return handleError(res, error);
     }

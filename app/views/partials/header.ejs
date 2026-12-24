@@ -1,11 +1,12 @@
 <%
   const meta = Object.assign({
-    title: 'Kaamelott API – Citations et répliques cultes à la volette',
-    description: 'API gratuite et sonothèque Kaamelott : des centaines de citations cultes et de répliques audio d\'Arthur, Perceval, Karadoc et toute la Table ronde. Aléatoire, par id ou par mot-clé.',
+    title: 'Répliques cultes de Kaamelott : sons, citations et jeux',
+    description: 'Écoutez, lisez et partagez les répliques cultes de Kaamelott : sons MP3, citations par personnage, quiz, cul de chouette en ligne et API gratuite.',
     canonical: null,
     noindex: false,
   }, typeof page !== 'undefined' ? page : {});
-  const ogImage = siteUrl + '/images/og-image.jpg';
+  const ogImage = meta.image || siteUrl + '/images/og-image.jpg';
+  const ogImageAlt = meta.imageAlt || 'Le roi Arthur de Kaamelott et le logo de la série';
 %>
 <!DOCTYPE html>
 <html lang="fr">
@@ -16,7 +17,7 @@
   <title><%= meta.title %></title>
   <meta name="description" content="<%= meta.description %>">
   <meta name="author" content="Kenny Caldieraro">
-  <meta name="theme-color" content="#0e0d0b">
+  <meta name="theme-color" content="#0f3d2e">
   <meta name="color-scheme" content="dark">
   <% if (meta.noindex) { %>
   <meta name="robots" content="noindex, follow">
@@ -30,14 +31,14 @@
   <!-- Open Graph / réseaux sociaux -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fr_FR">
-  <meta property="og:site_name" content="Kaamelott API">
+  <meta property="og:site_name" content="Kaamelott">
   <meta property="og:title" content="<%= meta.title %>">
   <meta property="og:description" content="<%= meta.description %>">
   <meta property="og:url" content="<%= meta.canonical || siteUrl + '/' %>">
   <meta property="og:image" content="<%= ogImage %>">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Le roi Arthur de Kaamelott et le logo de la série">
+  <meta property="og:image:alt" content="<%= ogImageAlt %>">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="<%= meta.title %>">
   <meta name="twitter:description" content="<%= meta.description %>">
@@ -48,12 +49,10 @@
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=<%= assetVersion %>">
   <link rel="manifest" href="/site.webmanifest?v=<%= assetVersion %>">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap">
-  <link rel="preload" as="image" href="/images/bg.webp" type="image/webp" media="(min-width: 1025px)">
-  <link rel="preload" as="image" href="/images/bg-1024.webp" type="image/webp" media="(max-width: 1024px)">
+  <link rel="preload" href="/fonts/grenze-gotisch.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/grenze.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/css/style.css?v=<%= assetVersion %>">
+  <% if (meta.jsonLd) { %><%- include('./jsonld', { data: meta.jsonLd }) %><% } %>
   <%- typeof head !== 'undefined' ? head : '' %>
 </head>
 
@@ -78,20 +77,27 @@
   <a class="skip-link" href="#main">Aller au contenu</a>
   <header class="site-header">
     <nav class="nav container" aria-label="Navigation principale">
-      <a class="brand" href="/" aria-label="Kaamelott API – accueil">
+      <a class="brand" href="/" aria-label="Kaamelott, accueil">
         <img src="/favicon.svg?v=<%= assetVersion %>" alt="" width="34" height="34">
-        <span>Kaamelott<span class="brand-api">API</span></span>
+        <span>Kaamelott</span>
       </a>
-      <ul class="nav-links">
-        <li><a href="/#citation">Citations</a></li>
-        <li><a href="/personnages">Personnages</a></li>
-        <li><a href="/#sonotheque">Sonothèque</a></li>
-        <li><a href="/#api">API</a></li>
-        <li>
-          <a class="nav-github" href="https://github.com/kenny-caldieraro/kaamelott" target="_blank" rel="noopener" aria-label="Code source sur GitHub">
-            <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-          </a>
-        </li>
-      </ul>
+      <button class="menu-button" type="button" popovertarget="menu">Menu</button>
+      <div class="menu" id="menu" popover>
+        <button class="menu-button menu-close" type="button" popovertarget="menu" popovertargetaction="hide">Fermer</button>
+        <ul class="nav-links">
+          <li><a href="/cul-de-chouette">Cul de chouette</a></li>
+          <li><a href="/qui-a-dit-ca">Quiz</a></li>
+          <li><a href="/buzzer">Buzzer</a></li>
+          <li><a href="/#sonotheque">Sons</a></li>
+          <li><a href="/personnages">Personnages</a></li>
+          <li><a href="/#api">API</a></li>
+          <li>
+            <a class="nav-github" href="https://github.com/kenny-caldieraro/kaamelott" target="_blank" rel="noopener" aria-label="Code source sur GitHub">
+              <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+              <span class="nav-github-label">Code source</span>
+            </a>
+          </li>
+        </ul>
+      </div>
     </nav>
   </header>

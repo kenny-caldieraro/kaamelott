@@ -1,0 +1,35 @@
+<%- include('./partials/header') %>
+<main id="main" class="game-page theme-sable">
+  <div class="container">
+    <div class="quiz-head">
+      <h1>Le buzzer de réunion</h1>
+      <p id="buzzerHelp">Touchez, ou tapez de 1 à 8 au clavier.</p>
+    </div>
+    <div class="pads pads-large" id="pads">
+      <% pads.forEach((sound) => { %>
+      <button class="pad" type="button" data-src="<%= sound.path %>" data-title="<%= sound.title %>" data-slug="<%= sound.slug %>"><%= sound.title %></button>
+      <% }) %>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" type="button" id="padsEdit" aria-pressed="false">Changer les répliques</button>
+      <a class="btn btn-ghost" id="padsShare" href="/buzzer" data-share="Mon buzzer Kaamelott">Partager mon buzzer</a>
+    </div>
+    <section class="game-about" aria-labelledby="about-title">
+      <h2 id="about-title">Votre soundboard Kaamelott</h2>
+      <p>Huit touches, <%= library.length %> sons de la série au choix. Changez les répliques, elles restent en mémoire sur votre appareil. Le lien de partage ouvre exactement le même buzzer chez vos collègues.</p>
+      <p>Pour une sonnerie, téléchargez les extraits en MP3 dans la <a href="/#sonotheque">sonothèque complète</a>.</p>
+    </section>
+  </div>
+  <dialog class="picker" id="picker" aria-labelledby="picker-title">
+    <form method="dialog" class="picker-head">
+      <h2 id="picker-title">Choisir une réplique</h2>
+      <button class="btn btn-ghost" type="submit">Fermer</button>
+    </form>
+    <label class="visually-hidden" for="pickerSearch">Rechercher une réplique</label>
+    <input type="search" id="pickerSearch" placeholder="Ex. : cuillère, poulette, faux…" autocomplete="off">
+    <ul id="pickerList"></ul>
+    <p class="empty is-hidden" id="pickerEmpty">Aucune réplique trouvée. Essayez un seul mot.</p>
+  </dialog>
+</main>
+<script type="application/json" id="library"><%- JSON.stringify(library).replace(/</g, '\\u003c') %></script>
+<%- include('./partials/footer') %>

@@ -1,7 +1,7 @@
 <%- include('./partials/header') %>
 <main id="main" class="error-page">
   <div class="container error-inner">
-    <p class="eyebrow"><%= typeof status !== 'undefined' ? status : 404 %></p>
+    <p class="error-code"><%= typeof status !== 'undefined' ? status : 404 %></p>
     <h1>C'est pas faux…</h1>
     <p class="lead">
       <% if (typeof status !== 'undefined' && status === 500) { %>

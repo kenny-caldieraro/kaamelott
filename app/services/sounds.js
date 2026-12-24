@@ -1,19 +1,19 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { apiUrl } = require('../config');
+const titles = require('../data/soundTitles');
+const { duplicates, notRandom } = require('../data/soundRules');
+const { slugify, stripAccents } = require('../utils');
 
 const SOUNDS_DIR = path.join(__dirname, '../../public/sounds');
 
 let cache = null;
 
-const normalize = (text) => text
+const normalize = (text) => stripAccents(text)
   .toLowerCase()
-  .normalize('NFD')
-  .replace(/[̀-ͯ]/g, '')
   .replace(/[^a-z0-9]+/g, ' ')
   .trim();
 
-// "j_ai_le_droit_d_etre_4_jours.mp3" -> "J ai le droit d etre 4 jours"
 const toTitle = (file) => {
   const label = file
     .replace(/\.mp3$/i, '')
@@ -23,13 +23,23 @@ const toTitle = (file) => {
   return label.charAt(0).toUpperCase() + label.slice(1);
 };
 
-const toSound = (file) => ({
-  name: file,
-  title: toTitle(file),
-  path: `${apiUrl}sounds/${encodeURIComponent(file)}`,
-  keywords: normalize(file.replace(/\.mp3$/i, '')),
-});
+const toSound = (file) => {
+  const stem = file.replace(/\.mp3$/i, '');
+  const slug = slugify(stem);
+  const title = titles.get(slug) || toTitle(file);
+  const keywords = normalize(stem);
+  return {
+    name: file,
+    slug,
+    title,
+    path: `${apiUrl}sounds/${encodeURIComponent(file)}`,
+    keywords,
+    // Recherche sur le site : le nom du fichier et le titre corrigé
+    searchable: `${keywords} ${normalize(title)}`,
+  };
+};
 
+// Tous les fichiers, doublons compris : c'est ce que renvoie l'API
 async function list() {
   if (!cache) {
     const files = await fs.readdir(SOUNDS_DIR);
@@ -41,8 +51,18 @@ async function list() {
   return cache;
 }
 
+// La sonothèque du site, sans les doublons
+async function library() {
+  return (await list()).filter((sound) => !duplicates[sound.slug]);
+}
+
+async function find(slug) {
+  const wanted = duplicates[slug] || slug;
+  return (await list()).find((sound) => sound.slug === wanted) || null;
+}
+
 async function random() {
-  const sounds = await list();
+  const sounds = (await library()).filter((sound) => !notRandom.includes(sound.slug));
   return sounds[Math.floor(Math.random() * sounds.length)];
 }
 
@@ -71,5 +91,5 @@ async function search(query) {
 const toJSON = ({ name, path: soundPath }) => ({ name, path: soundPath });
 
 module.exports = {
-  list, random, search, toJSON,
+  list, library, find, random, search, toJSON,
 };
